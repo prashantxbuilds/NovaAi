@@ -1,0 +1,654 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuvo — Chat (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="598b0f28b368383c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-bg': '#FFFFFF',
+        'light-surface': '#F5F5F5',
+        'light-border': '#E4E4E7',
+        'light-text': '#0A0A0A',
+        'light-muted': '#71717A',
+        'light-primary': '#0A0A0A',
+        'light-on-primary': '#FFFFFF',
+        'light-on-surface': '#0A0A0A',
+        'light-green': '#16A34A',
+        'light-red': '#DC2626',
+        'dark-bg': '#0A0A0A',
+        'dark-surface': '#141414',
+        'dark-border': '#262626',
+        'dark-text': '#FAFAFA',
+        'dark-muted': '#A1A1AA',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#0A0A0A',
+        'dark-on-surface': '#FAFAFA',
+        'dark-green': '#4ADE80',
+        'dark-red': '#F87171',
+      },
+      borderRadius: {
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'reply': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'reply-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'drawer-slide': '250ms',
+        'state-change': '120ms',
+        'fade-up': '280ms',
+      },
+      transitionDelay: {
+        'drawer-slide': '0ms',
+        'state-change': '0ms',
+        'fade-up': '0ms',
+      },
+      transitionTimingFunction: {
+        'drawer-slide': 'ease-out',
+        'state-change': 'ease-out',
+        'fade-up': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F5F5F5;
+      --border: #E4E4E7;
+      --text: #0A0A0A;
+      --muted: #71717A;
+      --green: #16A34A;
+      --red: #DC2626;
+    }
+    .dark {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --border: #262626;
+      --text: #FAFAFA;
+      --muted: #A1A1AA;
+      --green: #4ADE80;
+      --red: #F87171;
+    }
+    [hidden] { display: none !important; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 280ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .delay-1 { animation-delay: 50ms; }
+    .delay-2 { animation-delay: 100ms; }
+    .delay-3 { animation-delay: 150ms; }
+    .delay-4 { animation-delay: 200ms; }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .dot-bounce-1 { animation: dotBounce 1.1s infinite ease-in-out; }
+    .dot-bounce-2 { animation: dotBounce 1.1s infinite ease-in-out 0.15s; }
+    .dot-bounce-3 { animation: dotBounce 1.1s infinite ease-in-out 0.3s; }
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink { animation: cursorBlink 0.9s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed 260px Sidebar -->
+    <aside class="hidden md:flex w-[260px] shrink-0 min-h-[1024px] bg-light-bg dark:bg-dark-bg border-r border-light-border dark:border-dark-border flex-col justify-between sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Brand + New chat + Search -->
+        <div class="p-md flex flex-col gap-sm border-b border-light-border dark:border-dark-border">
+          <div class="flex items-center justify-between mb-xs">
+            <div class="flex items-center gap-sm">
+              <div class="relative w-7 h-7 rounded-md bg-light-primary dark:bg-dark-primary flex items-center justify-center">
+                <span class="font-headline text-label-lg text-light-on-primary dark:text-dark-on-primary">N</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-light-red dark:bg-dark-red absolute -top-0.5 -right-0.5"></span>
+              </div>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-text dark:text-dark-text">Nuvo</span>
+            </div>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-red dark:bg-dark-red" title="Unread update"></span>
+          </div>
+
+          <button type="button" class="w-full inline-flex items-center justify-center gap-sm px-md py-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-transform duration-state-change active:scale-[0.98] hover:opacity-90">
+            <i class="ti ti-plus text-[16px]"></i>
+            <span data-design-text-token="label-lg">New chat</span>
+          </button>
+
+          <label class="relative flex items-center">
+            <i class="ti ti-search text-[15px] text-light-muted dark:text-dark-muted absolute left-3 pointer-events-none"></i>
+            <input type="search" placeholder="Search chats" class="w-full pl-9 pr-sm py-xs min-h-[36px] rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-body-md text-light-text dark:text-dark-text placeholder:text-light-muted dark:placeholder:text-dark-muted focus:outline-none focus:ring-1 focus:ring-light-green dark:focus:ring-dark-green">
+          </label>
+        </div>
+
+        <!-- Grouped Chat List -->
+        <div class="p-sm flex flex-col gap-md">
+          <div class="flex items-center justify-between px-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted dark:text-dark-muted">History</span>
+            <button id="toggle-empty-list-btn" type="button" class="font-label text-label-sm text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text underline underline-offset-2">
+              <span data-design-text-token="label-sm">Empty list</span>
+            </button>
+          </div>
+
+          <div id="chat-list-populated" class="flex flex-col gap-md">
+            <div>
+              <p data-design-text-token="label-sm" class="px-sm mb-xs font-label text-label-sm text-light-muted dark:text-dark-muted">Today</p>
+              <div class="flex flex-col gap-xs">
+                <div class="group relative flex items-center justify-between px-sm py-sm rounded-md bg-light-surface dark:bg-dark-surface border-l-2 border-light-green dark:border-dark-green">
+                  <span data-design-text-token="body-md" class="pl-xs font-body text-body-md text-light-text dark:text-dark-text truncate">Streaming markdown parser</span>
+                  <button id="chat-item-menu-btn" type="button" aria-label="Chat actions" class="text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text">
+                    <i class="ti ti-dots text-[16px]"></i>
+                  </button>
+                  <!-- Hover/Context Menu -->
+                  <div id="chat-item-menu" hidden class="absolute right-2 top-9 w-36 p-xs rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-sm z-30">
+                    <button type="button" class="w-full flex items-center gap-sm px-sm py-xs rounded-md hover:bg-light-surface dark:hover:bg-dark-bg text-light-text dark:text-dark-text">
+                      <i class="ti ti-pencil text-[15px] text-light-muted dark:text-dark-muted"></i>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Rename</span>
+                    </button>
+                    <button type="button" class="w-full flex items-center gap-sm px-sm py-xs rounded-md hover:bg-light-surface dark:hover:bg-dark-bg text-light-red dark:text-dark-red">
+                      <i class="ti ti-trash text-[15px]"></i>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Delete</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between px-sm py-sm rounded-md hover:bg-light-surface dark:hover:bg-dark-surface cursor-pointer">
+                  <span data-design-text-token="body-md" class="pl-sm font-body text-body-md text-light-text dark:text-dark-text truncate">Q4 architecture review</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p data-design-text-token="label-sm" class="px-sm mb-xs font-label text-label-sm text-light-muted dark:text-dark-muted">Previous 7 days</p>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between px-sm py-sm rounded-md hover:bg-light-surface dark:hover:bg-dark-surface cursor-pointer">
+                  <span data-design-text-token="body-md" class="pl-sm font-body text-body-md text-light-text dark:text-dark-text truncate">CRDT sync notes</span>
+                </div>
+                <div class="flex items-center justify-between px-sm py-sm rounded-md hover:bg-light-surface dark:hover:bg-dark-surface cursor-pointer">
+                  <span data-design-text-token="body-md" class="pl-sm font-body text-body-md text-light-text dark:text-dark-text truncate">SQLite indexing strategy</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p data-design-text-token="label-sm" class="px-sm mb-xs font-label text-label-sm text-light-muted dark:text-dark-muted">Older</p>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between px-sm py-sm rounded-md hover:bg-light-surface dark:hover:bg-dark-surface cursor-pointer">
+                  <span data-design-text-token="body-md" class="pl-sm font-body text-body-md text-light-text dark:text-dark-text truncate">Design token audit</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="chat-list-empty" hidden class="py-xl text-center px-sm">
+            <i class="ti ti-message-off text-[22px] text-light-muted dark:text-dark-muted mb-xs"></i>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-muted dark:text-dark-muted">No conversations yet</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-left User Row + Popup -->
+      <div class="relative p-sm border-t border-light-border dark:border-dark-border">
+        <div id="user-popup" hidden class="absolute bottom-16 left-sm right-sm p-sm rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-sm z-40 flex flex-col gap-sm">
+          <p data-design-text-token="label-sm" class="px-xs font-label text-label-sm text-light-muted dark:text-dark-muted truncate">elena@nuvo.ai</p>
+          <div class="h-px bg-light-border dark:bg-dark-border"></div>
+          <div class="flex flex-col gap-sm px-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-text dark:text-dark-text">Voice</span>
+              <button type="button" role="switch" aria-checked="false" class="popup-switch relative inline-flex h-5 w-9 rounded-full border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-bg transition-colors duration-state-change">
+                <span class="inline-block h-4 w-4 translate-x-0.5 translate-y-[1px] rounded-full bg-light-muted dark:bg-dark-muted transition-transform duration-state-change"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-text dark:text-dark-text">Image generation</span>
+              <button type="button" role="switch" aria-checked="true" class="popup-switch relative inline-flex h-5 w-9 rounded-full border border-transparent bg-light-green dark:bg-dark-green transition-colors duration-state-change">
+                <span class="inline-block h-4 w-4 translate-x-4 translate-y-[1px] rounded-full bg-light-bg dark:bg-dark-bg transition-transform duration-state-change"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-text dark:text-dark-text">Web search</span>
+              <button type="button" role="switch" aria-checked="true" class="popup-switch relative inline-flex h-5 w-9 rounded-full border border-transparent bg-light-green dark:bg-dark-green transition-colors duration-state-change">
+                <span class="inline-block h-4 w-4 translate-x-4 translate-y-[1px] rounded-full bg-light-bg dark:bg-dark-bg transition-transform duration-state-change"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-text dark:text-dark-text">Memory</span>
+              <button type="button" role="switch" aria-checked="false" class="popup-switch relative inline-flex h-5 w-9 rounded-full border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-bg transition-colors duration-state-change">
+                <span class="inline-block h-4 w-4 translate-x-0.5 translate-y-[1px] rounded-full bg-light-muted dark:bg-dark-muted transition-transform duration-state-change"></span>
+              </button>
+            </div>
+          </div>
+          <div class="h-px bg-light-border dark:bg-dark-border"></div>
+          <button type="button" class="flex items-center gap-sm px-xs py-xs rounded-md hover:bg-light-surface dark:hover:bg-dark-bg text-light-text dark:text-dark-text">
+            <i class="ti ti-settings text-[16px] text-light-muted dark:text-dark-muted"></i>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Settings</span>
+          </button>
+          <button type="button" class="flex items-center gap-sm px-xs py-xs rounded-md hover:bg-light-surface dark:hover:bg-dark-bg text-light-red dark:text-dark-red">
+            <i class="ti ti-logout text-[16px]"></i>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Sign out</span>
+          </button>
+        </div>
+
+        <button id="user-row-btn" type="button" class="w-full flex items-center gap-sm p-xs rounded-md hover:bg-light-surface dark:hover:bg-dark-surface text-left">
+          <div class="relative w-8 h-8 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text dark:text-dark-text">EV</span>
+            <span class="w-2 h-2 rounded-full bg-light-green dark:bg-dark-green border border-light-bg dark:border-dark-bg absolute -bottom-0.5 -right-0.5"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-text dark:text-dark-text truncate">Elena Vance</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted dark:text-dark-muted truncate">elena@nuvo.ai</p>
+          </div>
+          <i class="ti ti-chevron-up text-[16px] text-light-muted dark:text-dark-muted"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-light-bg dark:bg-dark-bg border-b border-light-border dark:border-dark-border px-lg py-sm flex items-center justify-between">
+        <div class="relative">
+          <button id="model-btn" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md hover:bg-light-surface dark:hover:bg-dark-surface text-light-text dark:text-dark-text font-label text-label-lg transition-colors duration-state-change">
+            <span id="model-label" data-design-text-token="label-lg">Gemini</span>
+            <i class="ti ti-chevron-down text-[15px] text-light-muted dark:text-dark-muted"></i>
+          </button>
+          <div id="model-menu" hidden class="absolute left-0 mt-xs w-44 p-xs rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-sm z-30">
+            <button type="button" data-model="Gemini" class="model-option w-full flex items-center justify-between px-sm py-sm rounded-md text-left hover:bg-light-surface dark:hover:bg-dark-bg">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-text dark:text-dark-text">Gemini</span>
+              <i class="ti ti-check text-[15px] text-light-green dark:text-dark-green model-check"></i>
+            </button>
+            <button type="button" data-model="DeepSeek" class="model-option w-full flex items-center justify-between px-sm py-sm rounded-md text-left hover:bg-light-surface dark:hover:bg-dark-bg">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-text dark:text-dark-text">DeepSeek</span>
+              <i class="ti ti-check text-[15px] text-light-green dark:text-dark-green model-check hidden"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-sm flex-wrap min-w-0">
+          <select id="state-select" aria-label="Preview chat state" class="px-sm py-xs rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-label text-label-sm text-light-text dark:text-dark-text focus:outline-none focus:ring-1 focus:ring-light-green dark:focus:ring-dark-green">
+            <option value="active">State: Active</option>
+            <option value="empty">State: Empty</option>
+            <option value="thinking">State: Thinking</option>
+            <option value="streaming">State: Streaming</option>
+            <option value="error">State: Error</option>
+            <option value="offline">State: Offline</option>
+          </select>
+
+          <button id="toggle-panel-btn" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md border border-light-border dark:border-dark-border text-label-sm text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change">
+            <i class="ti ti-layout-sidebar-right text-[16px]"></i>
+            <span data-design-text-token="label-sm">Side panel</span>
+          </button>
+
+          <button id="theme-toggle" type="button" aria-label="Toggle theme" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change">
+            <i id="theme-icon" class="ti ti-moon text-[18px]"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Offline Banner -->
+      <div id="offline-banner" hidden role="status" class="px-lg py-sm bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border flex items-center justify-center gap-md">
+        <i class="ti ti-wifi-off text-[16px] text-light-red dark:text-dark-red"></i>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text dark:text-dark-text">You are offline. Reconnect to send messages.</span>
+        <button id="retry-conn-btn" type="button" class="font-label text-label-sm text-light-text dark:text-dark-text underline underline-offset-2">
+          <span data-design-text-token="label-sm">Retry</span>
+        </button>
+      </div>
+
+      <!-- Centered 720px Chat + Composer -->
+      <div class="flex-1 flex flex-col justify-between w-full max-w-[720px] mx-auto px-lg py-xl">
+        <!-- Empty State -->
+        <section id="view-empty" hidden class="my-auto flex flex-col gap-lg">
+          <div class="animate-fade-up">
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-light-text dark:text-dark-text text-balance">
+              Good afternoon, Elena
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-muted dark:text-dark-muted mt-xs">
+              How can I help you think through something today?
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-md items-stretch">
+            <button type="button" class="h-full animate-fade-up delay-1 text-left p-md rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border hover:border-light-muted dark:hover:border-dark-muted transition-transform duration-state-change active:scale-[0.98]">
+              <div class="flex items-center gap-sm mb-xs">
+                <i class="ti ti-code text-[18px] text-light-text dark:text-dark-text"></i>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-text dark:text-dark-text">Write code</span>
+              </div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted dark:text-dark-muted">Build a typed streaming parser in TypeScript</p>
+            </button>
+
+            <button type="button" class="h-full animate-fade-up delay-2 text-left p-md rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border hover:border-light-muted dark:hover:border-dark-muted transition-transform duration-state-change active:scale-[0.98]">
+              <div class="flex items-center gap-sm mb-xs">
+                <i class="ti ti-notes text-[18px] text-light-text dark:text-dark-text"></i>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-text dark:text-dark-text">Summarize</span>
+              </div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted dark:text-dark-muted">Distill a 20-page architecture RFC into key risks</p>
+            </button>
+
+            <button type="button" class="h-full animate-fade-up delay-3 text-left p-md rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border hover:border-light-muted dark:hover:border-dark-muted transition-transform duration-state-change active:scale-[0.98]">
+              <div class="flex items-center gap-sm mb-xs">
+                <i class="ti ti-bulb text-[18px] text-light-text dark:text-dark-text"></i>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-text dark:text-dark-text">Explain</span>
+              </div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted dark:text-dark-muted">Break down CRDT conflict resolution simply</p>
+            </button>
+
+            <button type="button" class="h-full animate-fade-up delay-4 text-left p-md rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border hover:border-light-muted dark:hover:border-dark-muted transition-transform duration-state-change active:scale-[0.98]">
+              <div class="flex items-center gap-sm mb-xs">
+                <i class="ti ti-sparkles text-[18px] text-light-text dark:text-dark-text"></i>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-text dark:text-dark-text">Brainstorm</span>
+              </div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted dark:text-dark-muted">Explore onboarding flows for a minimal notes app</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- Active Thread -->
+        <section id="view-thread" class="flex flex-col gap-xl mb-xl">
+          <!-- User Message -->
+          <div class="flex justify-end">
+            <div class="max-w-[78%] px-md py-sm rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-text dark:text-dark-text text-pretty">
+                How should I structure a streaming markdown parser in TypeScript so partial code fences don&#39;t flicker?
+              </p>
+            </div>
+          </div>
+
+          <!-- Complete AI Reply -->
+          <article id="reply-complete" class="flex flex-col gap-md">
+            <p data-design-text-token="reply-lg" class="font-reply text-reply-lg text-light-text dark:text-dark-text text-pretty">
+              Buffer incoming chunks at line boundaries and track whether you are currently inside an open fence. Until a closing triple-backtick arrives, treat the trailing lines as an active code block rather than plain prose.
+            </p>
+
+            <!-- Code Block -->
+            <div class="rounded-lg border border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-surface overflow-hidden">
+              <div class="flex items-center justify-between px-md py-sm bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border">
+                <span data-design-text-token="label-sm" class="font-code text-label-sm text-light-text dark:text-dark-text">typescript</span>
+                <button id="copy-code-btn" type="button" class="inline-flex items-center gap-xs text-label-sm text-light-text dark:text-dark-text hover:opacity-80 transition-opacity duration-state-change">
+                  <i id="copy-code-icon" class="ti ti-copy text-[15px]"></i>
+                  <span id="copy-code-text" data-design-text-token="label-sm">Copy code</span>
+                </button>
+              </div>
+              <pre class="p-md overflow-x-auto font-code text-code-md leading-relaxed text-light-text dark:text-dark-text"><code><span class="font-medium">export function</span> parseFence(chunk: <span class="text-light-muted dark:text-dark-muted">string</span>) {
+  <span class="font-medium">const</span> lines = chunk.split(<span class="text-light-muted dark:text-dark-muted">&#39;\n&#39;</span>);
+  <span class="font-medium">return</span> lines.reduce((acc, line) =&gt; {
+    <span class="font-medium">if</span> (line.startsWith(<span class="text-light-muted dark:text-dark-muted">&#39;```&#39;</span>)) acc.inFence = !acc.inFence;
+    <span class="font-medium">return</span> acc;
+  }, { inFence: <span class="font-medium">false</span> });
+}</code></pre>
+            </div>
+
+            <!-- Action Icons -->
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Copy reply" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change">
+                <i class="ti ti-copy text-[16px]"></i>
+              </button>
+              <button type="button" aria-label="Regenerate" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change">
+                <i class="ti ti-refresh text-[16px]"></i>
+              </button>
+              <button type="button" aria-label="Like" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change">
+                <i class="ti ti-thumb-up text-[16px]"></i>
+              </button>
+              <button type="button" aria-label="Dislike" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change">
+                <i class="ti ti-thumb-down text-[16px]"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- Thinking State -->
+          <article id="reply-thinking" hidden class="flex flex-col gap-md">
+            <div class="flex items-center gap-1.5 py-xs">
+              <span class="w-2 h-2 rounded-full bg-light-green dark:bg-dark-green dot-bounce-1"></span>
+              <span class="w-2 h-2 rounded-full bg-light-green dark:bg-dark-green dot-bounce-2"></span>
+              <span class="w-2 h-2 rounded-full bg-light-green dark:bg-dark-green dot-bounce-3"></span>
+            </div>
+            <div class="flex flex-col gap-sm">
+              <div class="h-3.5 w-full rounded-md bg-light-surface dark:bg-dark-surface"></div>
+              <div class="h-3.5 w-5/6 rounded-md bg-light-surface dark:bg-dark-surface"></div>
+              <div class="h-3.5 w-2/3 rounded-md bg-light-surface dark:bg-dark-surface"></div>
+            </div>
+          </article>
+
+          <!-- Streaming State -->
+          <article id="reply-streaming" hidden class="flex flex-col gap-sm">
+            <p data-design-text-token="reply-lg" class="font-reply text-reply-lg text-light-text dark:text-dark-text text-pretty">
+              Buffer incoming chunks at line boundaries and track whether you are currently inside an open fence.<span class="inline-block w-2 h-4 ml-1 align-middle bg-light-green dark:bg-dark-green cursor-blink"></span>
+            </p>
+          </article>
+
+          <!-- Error State -->
+          <article id="reply-error" hidden role="alert" class="p-md rounded-lg border border-light-red dark:border-dark-red bg-light-bg dark:bg-dark-surface flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <i class="ti ti-alert-circle text-[18px] text-light-red dark:text-dark-red shrink-0"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-red dark:text-dark-red">
+                Could not generate a response. Check your connection and try again.
+              </span>
+            </div>
+            <button id="retry-reply-btn" type="button" class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-md border border-light-border dark:border-dark-border text-label-sm text-light-text dark:text-dark-text hover:bg-light-surface dark:hover:bg-dark-bg">
+              <i class="ti ti-refresh text-[14px]"></i>
+              <span data-design-text-token="label-sm">Retry</span>
+            </button>
+          </article>
+        </section>
+
+        <!-- Bottom Input Pill -->
+        <div class="relative mt-auto">
+          <div id="attach-menu" hidden class="absolute bottom-14 left-0 w-44 p-xs rounded-lg bg-light-bg dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-sm z-30">
+            <button type="button" class="w-full flex items-center gap-sm px-sm py-sm rounded-md text-left hover:bg-light-surface dark:hover:bg-dark-bg text-light-text dark:text-dark-text">
+              <i class="ti ti-photo text-[17px] text-light-muted dark:text-dark-muted"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Image</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-sm px-sm py-sm rounded-md text-left hover:bg-light-surface dark:hover:bg-dark-bg text-light-text dark:text-dark-text">
+              <i class="ti ti-file-text text-[17px] text-light-muted dark:text-dark-muted"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md">File</span>
+            </button>
+            <button type="button" class="w-full flex items-center gap-sm px-sm py-sm rounded-md text-left hover:bg-light-surface dark:hover:bg-dark-bg text-light-text dark:text-dark-text">
+              <i class="ti ti-camera text-[17px] text-light-muted dark:text-dark-muted"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Camera</span>
+            </button>
+          </div>
+
+          <div class="flex items-end gap-sm p-xs pl-sm rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border focus-within:ring-1 focus-within:ring-light-green dark:focus-within:ring-dark-green focus-within:border-light-green dark:focus-within:border-dark-green transition-shadow duration-state-change">
+            <button id="attach-btn" type="button" aria-label="Add attachment" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-bg dark:hover:bg-dark-bg shrink-0 transition-colors duration-state-change">
+              <i class="ti ti-plus text-[18px]"></i>
+            </button>
+            <textarea rows="1" placeholder="Message Nuvo" class="flex-1 bg-transparent border-0 resize-none py-sm text-body-md text-light-text dark:text-dark-text placeholder:text-light-muted dark:placeholder:text-dark-muted focus:ring-0 focus:outline-none max-h-36"></textarea>
+            <button id="send-btn" type="button" aria-label="Send message" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0 transition-transform duration-state-change active:scale-[0.94]">
+              <i id="send-icon" class="ti ti-arrow-up text-[18px]"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Side Panel for Code & Documents -->
+    <aside id="side-panel" class="hidden lg:flex w-[340px] shrink-0 min-h-[1024px] bg-light-bg dark:bg-dark-surface border-l border-light-border dark:border-dark-border flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="px-md py-sm bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <i class="ti ti-file-code text-[17px] text-light-text dark:text-dark-text"></i>
+          <span data-design-text-token="label-lg" class="font-code text-label-lg text-light-text dark:text-dark-text">useStreamParser.ts</span>
+        </div>
+        <button id="close-panel-btn" type="button" aria-label="Close side panel" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-text dark:text-dark-text hover:bg-light-bg dark:hover:bg-dark-bg">
+          <i class="ti ti-x text-[16px]"></i>
+        </button>
+      </div>
+      <div class="p-md flex-1 overflow-y-auto">
+        <pre class="font-code text-code-md leading-relaxed text-light-text dark:text-dark-text"><code><span class="font-medium">import</span> { useState } <span class="font-medium">from</span> <span class="text-light-muted dark:text-dark-muted">&#39;react&#39;</span>;
+
+<span class="font-medium">export interface</span> StreamState {
+  buffer: <span class="text-light-muted dark:text-dark-muted">string</span>;
+  inFence: <span class="text-light-muted dark:text-dark-muted">boolean</span>;
+}
+
+<span class="font-medium">export function</span> useStreamParser() {
+  <span class="font-medium">const</span> [state, setState] = useState&lt;StreamState&gt;({
+    buffer: <span class="text-light-muted dark:text-dark-muted">&#39;&#39;</span>,
+    inFence: <span class="font-medium">false</span>,
+  });
+
+  <span class="font-medium">return</span> { state, setState };
+}</code></pre>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      themeToggle.addEventListener('click', () => {
+        const isDark = html.classList.toggle('dark');
+        themeIcon.className = isDark ? 'ti ti-sun text-[18px]' : 'ti ti-moon text-[18px]';
+      });
+
+      const modelBtn = document.getElementById('model-btn');
+      const modelMenu = document.getElementById('model-menu');
+      const modelLabel = document.getElementById('model-label');
+      modelBtn.addEventListener('click', () => { modelMenu.hidden = !modelMenu.hidden; });
+      document.querySelectorAll('.model-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          modelLabel.textContent = opt.dataset.model;
+          document.querySelectorAll('.model-check').forEach(c => c.classList.add('hidden'));
+          opt.querySelector('.model-check').classList.remove('hidden');
+          modelMenu.hidden = true;
+        });
+      });
+
+      const attachBtn = document.getElementById('attach-btn');
+      const attachMenu = document.getElementById('attach-menu');
+      attachBtn.addEventListener('click', () => { attachMenu.hidden = !attachMenu.hidden; });
+
+      const userPopup = document.getElementById('user-popup');
+      document.getElementById('user-row-btn').addEventListener('click', () => { userPopup.hidden = !userPopup.hidden; });
+
+      const chatItemMenu = document.getElementById('chat-item-menu');
+      document.getElementById('chat-item-menu-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        chatItemMenu.hidden = !chatItemMenu.hidden;
+      });
+
+      const sidePanel = document.getElementById('side-panel');
+      document.getElementById('toggle-panel-btn').addEventListener('click', () => { sidePanel.hidden = !sidePanel.hidden; });
+      document.getElementById('close-panel-btn').addEventListener('click', () => { sidePanel.hidden = true; });
+
+      document.querySelectorAll('.popup-switch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          const on = sw.getAttribute('aria-checked') !== 'true';
+          sw.setAttribute('aria-checked', String(on));
+          sw.classList.toggle('bg-light-green', on);
+          sw.classList.toggle('dark:bg-dark-green', on);
+          sw.classList.toggle('border-transparent', on);
+          sw.classList.toggle('bg-light-surface', !on);
+          sw.classList.toggle('dark:bg-dark-bg', !on);
+          sw.classList.toggle('border-light-border', !on);
+          sw.classList.toggle('dark:border-dark-border', !on);
+          const knob = sw.firstElementChild;
+          knob.classList.toggle('translate-x-4', on);
+          knob.classList.toggle('translate-x-0.5', !on);
+          knob.classList.toggle('bg-light-bg', on);
+          knob.classList.toggle('dark:bg-dark-bg', on);
+          knob.classList.toggle('bg-light-muted', !on);
+          knob.classList.toggle('dark:bg-dark-muted', !on);
+        });
+      });
+
+      const listPop = document.getElementById('chat-list-populated');
+      const listEmpty = document.getElementById('chat-list-empty');
+      document.getElementById('toggle-empty-list-btn').addEventListener('click', () => {
+        const showEmpty = listEmpty.hidden;
+        listEmpty.hidden = !showEmpty;
+        listPop.hidden = showEmpty;
+      });
+
+      const stateSelect = document.getElementById('state-select');
+      const viewEmpty = document.getElementById('view-empty');
+      const viewThread = document.getElementById('view-thread');
+      const replyComplete = document.getElementById('reply-complete');
+      const replyThinking = document.getElementById('reply-thinking');
+      const replyStreaming = document.getElementById('reply-streaming');
+      const replyError = document.getElementById('reply-error');
+      const offlineBanner = document.getElementById('offline-banner');
+      const sendBtn = document.getElementById('send-btn');
+      const sendIcon = document.getElementById('send-icon');
+
+      function applyState(state) {
+        viewEmpty.hidden = state !== 'empty';
+        viewThread.hidden = state === 'empty';
+        replyComplete.hidden = state !== 'active' && state !== 'offline';
+        replyThinking.hidden = state !== 'thinking';
+        replyStreaming.hidden = state !== 'streaming';
+        replyError.hidden = state !== 'error';
+        offlineBanner.hidden = state !== 'offline';
+
+        const generating = state === 'thinking' || state === 'streaming';
+        sendBtn.classList.toggle('bg-light-red', generating);
+        sendBtn.classList.toggle('dark:bg-dark-red', generating);
+        sendBtn.classList.toggle('bg-light-primary', !generating);
+        sendBtn.classList.toggle('dark:bg-dark-primary', !generating);
+        sendIcon.className = generating ? 'ti ti-player-stop-filled text-[16px]' : 'ti ti-arrow-up text-[18px]';
+      }
+
+      stateSelect.addEventListener('change', (e) => applyState(e.target.value));
+      document.getElementById('retry-reply-btn').addEventListener('click', () => { stateSelect.value = 'active'; applyState('active'); });
+      document.getElementById('retry-conn-btn').addEventListener('click', () => { stateSelect.value = 'active'; applyState('active'); });
+
+      const copyCodeBtn = document.getElementById('copy-code-btn');
+      const copyCodeIcon = document.getElementById('copy-code-icon');
+      const copyCodeText = document.getElementById('copy-code-text');
+      copyCodeBtn.addEventListener('click', () => {
+        copyCodeIcon.className = 'ti ti-check text-[15px] text-light-green dark:text-dark-green';
+        copyCodeText.textContent = 'Copied';
+        copyCodeText.classList.add('text-light-green', 'dark:text-dark-green');
+        setTimeout(() => {
+          copyCodeIcon.className = 'ti ti-copy text-[15px]';
+          copyCodeText.textContent = 'Copy code';
+          copyCodeText.classList.remove('text-light-green', 'dark:text-dark-green');
+        }, 1600);
+      });
+    })();
+  </script>
+
+
+</body></html>
